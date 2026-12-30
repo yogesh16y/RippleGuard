@@ -1,0 +1,26 @@
+component,category
+Electricity Supply,Utility
+Main Power Distribution,Utility
+Campus Network Switch,Network
+Internet Router,Network
+Internet Service,Network
+Campus Server,IT
+WiFi Network,Network
+Computer Lab,Academic
+Library Management System,Academic
+Digital Library,Academic
+Student Portal,Academic
+Online Examination System,Academic
+Administrative System,Administration
+Attendance System,Academic
+Smart Classroom,Academic
+CCTV System,Security
+Access Control System,Security
+Campus Lighting,Utility
+Emergency Lighting,Utility
+Water Pump,Utility
+Research Lab,Academic
+Printer Service,IT
+Online Fee Payment,Administration
+Helpdesk System,IT
+Data Backup Service,IT

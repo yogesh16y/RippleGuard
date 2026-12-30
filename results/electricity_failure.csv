@@ -1,0 +1,26 @@
+component,status,reason
+Electricity Supply,Failed,Initial failure
+Main Power Distribution,Failed,Dependency failed: Electricity Supply
+Campus Network Switch,Failed,Dependency failed: Main Power Distribution
+Internet Router,Failed,Dependency failed: Main Power Distribution
+Internet Service,Operational,No failed dependency
+Campus Server,Failed,Dependency failed: Main Power Distribution
+WiFi Network,Failed,Dependency failed: Campus Network Switch
+Computer Lab,Failed,Dependency failed: Main Power Distribution
+Library Management System,Failed,Dependency failed: Main Power Distribution
+Digital Library,Failed,Dependency failed: Library Management System
+Student Portal,Failed,Dependency failed: Campus Server
+Online Examination System,Failed,Dependency failed: Campus Server
+Administrative System,Failed,Dependency failed: Main Power Distribution
+Attendance System,Failed,Dependency failed: Campus Server
+Smart Classroom,Failed,Dependency failed: Main Power Distribution
+CCTV System,Failed,Dependency failed: Main Power Distribution
+Access Control System,Failed,Dependency failed: Main Power Distribution
+Campus Lighting,Failed,Dependency failed: Main Power Distribution
+Emergency Lighting,Failed,Dependency failed: Main Power Distribution
+Water Pump,Failed,Dependency failed: Main Power Distribution
+Research Lab,Failed,Dependency failed: Main Power Distribution
+Printer Service,Failed,Dependency failed: Main Power Distribution
+Online Fee Payment,Failed,Dependency failed: Internet Router
+Helpdesk System,Failed,Dependency failed: Campus Server
+Data Backup Service,Failed,Dependency failed: Campus Server

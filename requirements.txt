@@ -1,0 +1,11 @@
+
+pandas
+numpy
+networkx
+matplotlib
+plotly
+streamlit
+scipy
+scikit-learn
+PuLP
+simpy

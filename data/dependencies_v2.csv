@@ -1,0 +1,39 @@
+source,target,dependency_group
+Electricity Supply,Main Power Distribution,power_source
+Main Power Distribution,Campus Network Switch,Campus Network Switch__Main Power Distribution
+Main Power Distribution,Internet Router,Internet Router__Main Power Distribution
+Internet Service,Internet Router,internet_source
+Main Power Distribution,Campus Server,Campus Server__Main Power Distribution
+Main Power Distribution,Computer Lab,Computer Lab__Main Power Distribution
+Main Power Distribution,Library Management System,Library Management System__Main Power Distribution
+Main Power Distribution,Administrative System,Administrative System__Main Power Distribution
+Main Power Distribution,CCTV System,CCTV System__Main Power Distribution
+Main Power Distribution,Access Control System,Access Control System__Main Power Distribution
+Main Power Distribution,Campus Lighting,Campus Lighting__Main Power Distribution
+Main Power Distribution,Emergency Lighting,Emergency Lighting__Main Power Distribution
+Main Power Distribution,Water Pump,Water Pump__Main Power Distribution
+Main Power Distribution,Research Lab,Research Lab__Main Power Distribution
+Main Power Distribution,Smart Classroom,Smart Classroom__Main Power Distribution
+Main Power Distribution,Printer Service,Printer Service__Main Power Distribution
+Campus Network Switch,WiFi Network,WiFi Network__Campus Network Switch
+Internet Router,WiFi Network,WiFi Network__Internet Router
+Campus Server,Student Portal,Student Portal__Campus Server
+WiFi Network,Student Portal,Student Portal__WiFi Network
+Library Management System,Digital Library,Digital Library__Library Management System
+WiFi Network,Digital Library,Digital Library__WiFi Network
+Campus Server,Online Examination System,Online Examination System__Campus Server
+WiFi Network,Online Examination System,Online Examination System__WiFi Network
+Campus Server,Attendance System,Attendance System__Campus Server
+WiFi Network,Attendance System,Attendance System__WiFi Network
+WiFi Network,Smart Classroom,Smart Classroom__WiFi Network
+Campus Network Switch,CCTV System,CCTV System__Campus Network Switch
+Campus Network Switch,Access Control System,Access Control System__Campus Network Switch
+Campus Network Switch,Research Lab,Research Lab__Campus Network Switch
+Campus Network Switch,Printer Service,Printer Service__Campus Network Switch
+Student Portal,Online Fee Payment,Online Fee Payment__Student Portal
+Internet Router,Online Fee Payment,Online Fee Payment__Internet Router
+Campus Server,Helpdesk System,Helpdesk System__Campus Server
+WiFi Network,Helpdesk System,Helpdesk System__WiFi Network
+Campus Server,Data Backup Service,Data Backup Service__Campus Server
+Backup Generator,Main Power Distribution,power_source
+Backup Internet Connection,Internet Router,internet_source

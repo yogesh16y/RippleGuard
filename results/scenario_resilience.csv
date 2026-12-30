@@ -1,0 +1,4 @@
+Scenario,Failed Components,Operational Components,Disruption (%),Resilience Score
+Power Failure,22,3,88.0,12.0
+Network Switch Failure,5,20,20.0,80.0
+Server Failure,7,18,28.000000000000004,72.0

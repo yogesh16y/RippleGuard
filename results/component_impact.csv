@@ -1,0 +1,26 @@
+component,failed_components,operational_components,disruption_percentage,out_degree,betweenness,downstream_count
+Electricity Supply,24,1,96.0,1,0.0,23
+Main Power Distribution,23,2,92.0,14,0.03985507246376812,22
+Campus Network Switch,13,12,52.0,5,0.0018115942028985507,12
+Internet Service,10,15,40.0,1,0.0,9
+Internet Router,9,16,36.0,2,0.01992753623188406,8
+WiFi Network,8,17,32.0,6,0.034420289855072464,7
+Campus Server,7,18,28.000000000000004,5,0.018115942028985508,6
+Library Management System,2,23,8.0,1,0.0036231884057971015,1
+Student Portal,2,23,8.0,1,0.005434782608695652,1
+Campus Lighting,1,24,4.0,0,0.0,0
+Helpdesk System,1,24,4.0,0,0.0,0
+Online Fee Payment,1,24,4.0,0,0.0,0
+Printer Service,1,24,4.0,0,0.0,0
+Research Lab,1,24,4.0,0,0.0,0
+Water Pump,1,24,4.0,0,0.0,0
+Emergency Lighting,1,24,4.0,0,0.0,0
+Administrative System,1,24,4.0,0,0.0,0
+Access Control System,1,24,4.0,0,0.0,0
+CCTV System,1,24,4.0,0,0.0,0
+Smart Classroom,1,24,4.0,0,0.0,0
+Attendance System,1,24,4.0,0,0.0,0
+Online Examination System,1,24,4.0,0,0.0,0
+Digital Library,1,24,4.0,0,0.0,0
+Computer Lab,1,24,4.0,0,0.0,0
+Data Backup Service,1,24,4.0,0,0.0,0

@@ -1,0 +1,37 @@
+source,target
+Electricity Supply,Main Power Distribution
+Main Power Distribution,Campus Network Switch
+Main Power Distribution,Internet Router
+Internet Service,Internet Router
+Main Power Distribution,Campus Server
+Main Power Distribution,Computer Lab
+Main Power Distribution,Library Management System
+Main Power Distribution,Administrative System
+Main Power Distribution,CCTV System
+Main Power Distribution,Access Control System
+Main Power Distribution,Campus Lighting
+Main Power Distribution,Emergency Lighting
+Main Power Distribution,Water Pump
+Main Power Distribution,Research Lab
+Main Power Distribution,Smart Classroom
+Main Power Distribution,Printer Service
+Campus Network Switch,WiFi Network
+Internet Router,WiFi Network
+Campus Server,Student Portal
+WiFi Network,Student Portal
+Library Management System,Digital Library
+WiFi Network,Digital Library
+Campus Server,Online Examination System
+WiFi Network,Online Examination System
+Campus Server,Attendance System
+WiFi Network,Attendance System
+WiFi Network,Smart Classroom
+Campus Network Switch,CCTV System
+Campus Network Switch,Access Control System
+Campus Network Switch,Research Lab
+Campus Network Switch,Printer Service
+Student Portal,Online Fee Payment
+Internet Router,Online Fee Payment
+Campus Server,Helpdesk System
+WiFi Network,Helpdesk System
+Campus Server,Data Backup Service
