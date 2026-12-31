@@ -7,6 +7,8 @@ import numpy as np
 from collections import deque
 from pathlib import Path
 
+from ui import apply_theme, render_app_header, render_page_title, render_sidebar
+
 # --------------------------------
 # 1. PAGE CONFIGURATION
 # --------------------------------
@@ -17,15 +19,11 @@ st.set_page_config(
     layout="wide"
 )
 
+apply_theme()
+
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 RESULTS_DIR = BASE_DIR / "results"
-
-st.title("🌐 RippleGuard")
-st.caption(
-    "Graph-Based Cascading Failure Simulation "
-    "and Infrastructure Resilience Analysis"
-)
 
 # --------------------------------
 # 2. LOAD DATA
@@ -99,7 +97,7 @@ def simulate_failure(G, initial_failure):
 # 5. NETWORK VISUALIZATION
 # --------------------------------
 
-def create_network_plot(G, failed=None):
+def create_network_plot(G, failed=None, show_labels=True):
 
     if failed is None:
         failed = set()
@@ -150,8 +148,8 @@ def create_network_plot(G, failed=None):
     node_trace = go.Scatter(
         x=node_x,
         y=node_y,
-        mode="markers+text",
-        text=node_text,
+        mode="markers+text" if show_labels else "markers",
+        text=node_text if show_labels else None,
         textposition="top center",
         hovertext=node_text,
         hoverinfo="text",
@@ -192,10 +190,69 @@ def create_network_plot(G, failed=None):
         height=650,
         showlegend=False,
         margin=dict(l=10, r=10, t=20, b=10),
-        xaxis=dict(visible=False),
-        yaxis=dict(visible=False)
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#FFFFFF",
+        font=dict(color="#172033"),
+        xaxis=dict(visible=False, showgrid=False, zeroline=False),
+        yaxis=dict(visible=False, showgrid=False, zeroline=False)
     )
 
+    return fig
+
+
+def create_ranked_bar_chart(data, category, value, color, value_suffix="", decimals=1):
+    chart_data = data[[category, value]].copy()
+    chart_data[value] = pd.to_numeric(chart_data[value], errors="coerce")
+    chart_data = chart_data.dropna(subset=[value]).sort_values(value, ascending=True)
+    labels = chart_data[category].astype(str).tolist()
+    values = chart_data[value].tolist()
+    label_margin = min(280, max(170, max((len(label) for label in labels), default=0) * 7))
+    upper_bound = max(values, default=0) * 1.15
+    if value_suffix == "%":
+        upper_bound = max(100, upper_bound)
+    else:
+        upper_bound = max(upper_bound, 0.01)
+
+    fig = go.Figure(
+        go.Bar(
+            x=values,
+            y=labels,
+            orientation="h",
+            marker_color=color,
+            text=[f"{value:.{decimals}f}{value_suffix}" for value in values],
+            textposition="outside",
+            cliponaxis=False,
+            hovertemplate=(
+                f"<b>%{{y}}</b><br>{value}: %{{x:.{decimals}f}}"
+                f"{value_suffix}<extra></extra>"
+            ),
+        )
+    )
+    fig.update_layout(
+        height=max(340, 46 * len(labels) + 60),
+        margin=dict(l=label_margin, r=70, t=16, b=48),
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#FFFFFF",
+        font=dict(color="#172033", size=13),
+        showlegend=False,
+        bargap=0.32,
+        xaxis=dict(
+            range=[0, upper_bound],
+            title=None,
+            ticksuffix=value_suffix,
+            gridcolor="#E5EAF1",
+            zeroline=False,
+            showline=False,
+        ),
+        yaxis=dict(
+            title=None,
+            categoryorder="array",
+            categoryarray=labels,
+            automargin=True,
+            showgrid=False,
+            showline=False,
+        ),
+    )
     return fig
 
 
@@ -203,25 +260,23 @@ def create_network_plot(G, failed=None):
 # 6. SIDEBAR NAVIGATION
 # --------------------------------
 
-page = st.sidebar.radio(
-    "Navigation",
-    [
-        "Network Explorer",
-        "Failure Simulator",
-        "Risk Analysis",
-        "Resilience Analysis"
-    ]
+navigation_pages = [
+    "Network Explorer",
+    "Failure Simulator",
+    "Risk Analysis",
+    "Resilience Analysis",
+]
+component_categories = (
+    components_df.set_index("component")["category"].to_dict()
+    if "category" in components_df.columns
+    else {}
 )
-
-st.sidebar.divider()
-
-st.sidebar.write(
-    f"Total Components: {G.number_of_nodes()}"
+page = render_sidebar(
+    navigation_pages,
+    G.number_of_nodes(),
+    G.number_of_edges(),
 )
-
-st.sidebar.write(
-    f"Total Dependencies: {G.number_of_edges()}"
-)
+render_app_header()
 
 
 # --------------------------------
@@ -230,16 +285,22 @@ st.sidebar.write(
 
 if page == "Network Explorer":
 
-    st.header("Network Explorer")
-
-    st.write(
+    render_page_title(
+        "Network Explorer",
         "Explore the dependency relationships "
         "between campus infrastructure components."
     )
 
     selected = st.selectbox(
         "Select a component",
-        list(G.nodes())
+        list(G.nodes()),
+        key="selected_component",
+    )
+
+    show_labels = st.toggle(
+        "Show component labels",
+        value=True,
+        key="network_show_labels",
     )
 
     col1, col2, col3 = st.columns(3)
@@ -259,24 +320,24 @@ if page == "Network Explorer":
         len(nx.descendants(G, selected))
     )
 
-    st.subheader("Campus Dependency Network")
+    with st.container(border=True):
+        st.subheader("Campus Dependency Network")
+        st.plotly_chart(
+            create_network_plot(G, show_labels=show_labels),
+            width="stretch",
+        )
 
-    st.plotly_chart(
-        create_network_plot(G),
-        use_container_width=True
-    )
-
-    st.subheader("Selected Component Details")
-
-    st.write(
-        "Depends on:",
-        list(G.predecessors(selected))
-    )
-
-    st.write(
-        "Directly supports:",
-        list(G.successors(selected))
-    )
+    with st.expander("Selected component details", expanded=True):
+        st.markdown(f"**Category:** {component_categories.get(selected, 'Infrastructure')}")
+        details_col1, details_col2 = st.columns(2)
+        with details_col1:
+            st.markdown("**Depends on**")
+            predecessors = list(G.predecessors(selected))
+            st.write(predecessors if predecessors else "No direct dependencies.")
+        with details_col2:
+            st.markdown("**Directly supports**")
+            successors = list(G.successors(selected))
+            st.write(successors if successors else "No direct dependents.")
 
 
 # --------------------------------
@@ -285,9 +346,8 @@ if page == "Network Explorer":
 
 elif page == "Failure Simulator":
 
-    st.header("Failure Simulator")
-
-    st.write(
+    render_page_title(
+        "Failure Simulator",
         "Select a component to simulate its failure "
         "and observe cascading effects."
     )
@@ -297,60 +357,46 @@ elif page == "Failure Simulator":
         list(G.nodes())
     )
 
-    if st.button("Run Failure Simulation"):
+    if st.button("Run Failure Simulation", type="primary"):
+        with st.spinner("Tracing cascading failures..."):
+            failed = simulate_failure(G, selected)
+            st.session_state["last_failed"] = failed
+            st.session_state["last_initial"] = selected
+        st.success("Failure scenario analyzed.")
 
-        failed = simulate_failure(G, selected)
-
+    if "last_failed" in st.session_state:
+        failed = st.session_state["last_failed"]
         total = G.number_of_nodes()
         failed_count = len(failed)
         operational = total - failed_count
-
-        disruption = (
-            failed_count / total
-        ) * 100
-
-        st.session_state["last_failed"] = failed
-        st.session_state["last_initial"] = selected
+        disruption = failed_count / total * 100
 
         col1, col2, col3 = st.columns(3)
+        col1.metric("Failed Components", failed_count)
+        col2.metric("Operational Components", operational)
+        col3.metric("Disruption", f"{disruption:.2f}%")
 
-        col1.metric(
-            "Failed Components",
-            failed_count
-        )
+        with st.container(border=True):
+            st.subheader(
+                f"Failure propagation from {st.session_state['last_initial']}"
+            )
+            st.plotly_chart(
+                create_network_plot(
+                    G,
+                    failed,
+                    show_labels=st.session_state.get("network_show_labels", True),
+                ),
+                width="stretch",
+            )
 
-        col2.metric(
-            "Operational Components",
-            operational
-        )
-
-        col3.metric(
-            "Disruption",
-            f"{disruption:.2f}%"
-        )
-
-    if "last_failed" in st.session_state:
-
-        st.subheader("Failure Propagation Network")
-
-        st.plotly_chart(
-            create_network_plot(
-                G,
-                st.session_state["last_failed"]
-            ),
-            use_container_width=True
-        )
-
-        failed = st.session_state["last_failed"]
-
-        st.subheader("Affected Components")
-
+        st.subheader("Affected components")
         st.dataframe(
             pd.DataFrame({
-                "Component": list(failed),
+                "Component": sorted(failed),
                 "Status": ["Failed"] * len(failed)
             }),
-            use_container_width=True
+            width="stretch",
+            hide_index=True,
         )
 
         unaffected = [
@@ -368,9 +414,8 @@ elif page == "Failure Simulator":
 
 elif page == "Risk Analysis":
 
-    st.header("Risk Analysis")
-
-    st.write(
+    render_page_title(
+        "Risk Analysis",
         "Analyse structural importance and "
         "simulated component unavailability."
     )
@@ -393,11 +438,6 @@ elif page == "Risk Analysis":
         ]
     })
 
-    risk_df["criticality_score"] = (
-        0.35 * nx.out_degree_centrality(G).values().__iter__().__next__()
-        if False else 0
-    )
-
     risk_df["out_centrality"] = (
         risk_df["out_degree"] / (G.number_of_nodes() - 1)
     )
@@ -416,23 +456,25 @@ elif page == "Risk Analysis":
         ascending=False
     )
 
-    st.subheader("Structural Criticality Ranking")
+    with st.container(border=True):
+        st.subheader("Structural criticality ranking")
+        st.dataframe(
+            risk_df.round(4),
+            width="stretch",
+            hide_index=True,
+        )
 
-    st.dataframe(
-        risk_df.round(4),
-        use_container_width=True
-    )
-
-    st.subheader("Top 10 Critical Components")
-
-    top = risk_df.head(10).sort_values(
-        "criticality_score"
-    )
-
-    st.bar_chart(
-        top.set_index("component")[
-            "criticality_score"
-        ]
+    st.subheader("Top 10 critical components")
+    top = risk_df.head(10).sort_values("criticality_score")
+    st.plotly_chart(
+        create_ranked_bar_chart(
+            top,
+            "component",
+            "criticality_score",
+            "#4263EB",
+            decimals=4,
+        ),
+        width="stretch",
     )
 
     risk_file = (
@@ -449,7 +491,8 @@ elif page == "Risk Analysis":
 
         st.dataframe(
             monte_carlo_risk.head(10),
-            use_container_width=True
+            width="stretch",
+            hide_index=True,
         )
 
     else:
@@ -466,9 +509,8 @@ elif page == "Risk Analysis":
 
 elif page == "Resilience Analysis":
 
-    st.header("Resilience Analysis")
-
-    st.write(
+    render_page_title(
+        "Resilience Analysis",
         "Compare how different failure scenarios "
         "affect campus infrastructure."
     )
@@ -479,11 +521,12 @@ elif page == "Resilience Analysis":
 
         impact_df = pd.read_csv(impact_file)
 
-        st.subheader("Component Failure Impact")
+        st.subheader("Component failure impact")
 
         st.dataframe(
             impact_df,
-            use_container_width=True
+            width="stretch",
+            hide_index=True,
         )
 
         top = impact_df.nlargest(
@@ -493,10 +536,15 @@ elif page == "Resilience Analysis":
 
         st.subheader("Most Disruptive Components")
 
-        st.bar_chart(
-            top.set_index("component")[
-                "disruption_percentage"
-            ]
+        st.plotly_chart(
+            create_ranked_bar_chart(
+                top,
+                "component",
+                "disruption_percentage",
+                "#14B8A6",
+                value_suffix="%",
+            ),
+            width="stretch",
         )
 
     else:
@@ -520,13 +568,19 @@ elif page == "Resilience Analysis":
 
         st.dataframe(
             comparison_df,
-            use_container_width=True
+            width="stretch",
+            hide_index=True,
         )
 
-        st.bar_chart(
-            comparison_df.set_index("strategy")[
-                "average_disruption"
-            ]
+        st.plotly_chart(
+            create_ranked_bar_chart(
+                comparison_df,
+                "strategy",
+                "average_disruption",
+                "#4263EB",
+                value_suffix="%",
+            ),
+            width="stretch",
         )
 
     else:

@@ -7,6 +7,8 @@ import plotly.express as px
 import itertools
 from pathlib import Path
 
+from ui import apply_theme, render_app_header, render_page_title, render_sidebar
+
 # --------------------------------------------------
 # 1. PAGE CONFIGURATION
 # --------------------------------------------------
@@ -17,8 +19,7 @@ st.set_page_config(
     layout="wide"
 )
 
-st.title("🌐 RippleGuard")
-st.subheader("Graph-Based Infrastructure Resilience Analysis")
+apply_theme()
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -222,19 +223,20 @@ def simulate_investment(initial_failures, selected_investments):
 # 6. SIDEBAR NAVIGATION
 # --------------------------------------------------
 
-page = st.sidebar.radio(
-    "Select Module",
-    [
-        "Network Explorer",
-        "Failure Simulator",
-        "Redundancy Analysis",
-        "Investment Optimisation",
-        "Resilience Analysis"
-    ]
+navigation_pages = [
+    "Network Explorer",
+    "Failure Simulator",
+    "Redundancy Analysis",
+    "Investment Optimisation",
+    "Resilience Analysis",
+]
+component_categories = components.set_index("component")["category"].to_dict()
+page = render_sidebar(
+    navigation_pages,
+    G.number_of_nodes(),
+    G.number_of_edges(),
 )
-
-st.sidebar.divider()
-st.sidebar.caption("RippleGuard | Infrastructure Resilience")
+render_app_header()
 
 
 # ==================================================
@@ -243,129 +245,125 @@ st.sidebar.caption("RippleGuard | Infrastructure Resilience")
 
 if page == "Network Explorer":
 
-    st.header("🌐 Infrastructure Network Explorer")
+    render_page_title(
+        "Infrastructure Network Explorer",
+        "Map the connections that keep campus services running.",
+    )
 
     col1, col2, col3 = st.columns(3)
-
     col1.metric("Components", G.number_of_nodes())
     col2.metric("Dependencies", G.number_of_edges())
     col3.metric(
-        "Network Type",
-        "DAG" if nx.is_directed_acyclic_graph(G) else "Cyclic"
+        "Network type",
+        "DAG" if nx.is_directed_acyclic_graph(G) else "Cyclic",
     )
 
-    st.divider()
-
-    st.subheader("Campus Dependency Network")
-
-    pos = nx.spring_layout(G, seed=42, k=1.2)
-
-    edge_x = []
-    edge_y = []
-
-    for source, target in G.edges():
-
-        x0, y0 = pos[source]
-        x1, y1 = pos[target]
-
-        edge_x.extend([x0, x1, None])
-        edge_y.extend([y0, y1, None])
-
-    edge_trace = go.Scatter(
-        x=edge_x,
-        y=edge_y,
-        mode="lines",
-        line=dict(width=1, color="gray"),
-        hoverinfo="none"
+    show_labels = st.toggle(
+        "Show component labels",
+        value=True,
+        key="network_show_labels",
     )
 
-    node_x = []
-    node_y = []
-    node_text = []
-    node_colors = []
+    with st.container(border=True):
+        st.subheader("Campus dependency network")
+        pos = nx.spring_layout(G, seed=42, k=1.2)
 
-    for node in G.nodes():
+        edge_x = []
+        edge_y = []
 
-        x, y = pos[node]
+        for source, target in G.edges():
 
-        node_x.append(x)
-        node_y.append(y)
+            x0, y0 = pos[source]
+            x1, y1 = pos[target]
 
-        node_text.append(node)
+            edge_x.extend([x0, x1, None])
+            edge_y.extend([y0, y1, None])
 
-        node_colors.append(G.out_degree(node))
-
-    node_trace = go.Scatter(
-        x=node_x,
-        y=node_y,
-        mode="markers+text",
-        text=node_text,
-        textposition="top center",
-        hovertext=node_text,
-        hoverinfo="text",
-        marker=dict(
-            size=18,
-            color=node_colors,
-            colorscale="Viridis",
-            showscale=True,
-            colorbar=dict(title="Dependents"),
-            line=dict(width=1, color="black")
+        edge_trace = go.Scatter(
+            x=edge_x,
+            y=edge_y,
+            mode="lines",
+            line=dict(width=1, color="#CBD5E1"),
+            hoverinfo="none"
         )
-    )
 
-    fig = go.Figure(
-        data=[edge_trace, node_trace]
-    )
+        node_x = []
+        node_y = []
+        node_text = []
+        node_colors = []
 
-    fig.update_layout(
-        height=650,
-        showlegend=False,
-        margin=dict(l=10, r=10, t=20, b=10),
-        xaxis=dict(visible=False),
-        yaxis=dict(visible=False)
-    )
+        for node in G.nodes():
 
-    st.plotly_chart(fig, use_container_width=True)
+            x, y = pos[node]
 
-    st.divider()
+            node_x.append(x)
+            node_y.append(y)
 
-    st.subheader("Component Information")
+            node_text.append(node)
 
-    selected_component = st.selectbox(
-        "Select a Component",
-        list(G.nodes())
-    )
+            node_colors.append(G.out_degree(node))
 
-    component_data = components[
-        components["component"] == selected_component
-    ]
+        node_trace = go.Scatter(
+            x=node_x,
+            y=node_y,
+            mode="markers+text" if show_labels else "markers",
+            text=node_text if show_labels else None,
+            textposition="top center",
+            hovertext=node_text,
+            hoverinfo="text",
+            marker=dict(
+                size=18,
+                color=node_colors,
+                colorscale="Blues",
+                showscale=True,
+                colorbar=dict(title="Dependents"),
+                line=dict(width=1, color="#FFFFFF")
+            )
+        )
 
-    st.write(
-        "**Category:**",
-        component_data.iloc[0]["category"]
-    )
+        fig = go.Figure(data=[edge_trace, node_trace])
 
-    st.write("**Direct Dependencies:**")
+        fig.update_layout(
+            height=620,
+            showlegend=False,
+            margin=dict(l=10, r=10, t=20, b=10),
+            paper_bgcolor="#FFFFFF",
+            plot_bgcolor="#FFFFFF",
+            font=dict(color="#172033"),
+            xaxis=dict(visible=False, showgrid=False, zeroline=False),
+            yaxis=dict(visible=False, showgrid=False, zeroline=False)
+        )
 
-    predecessors = list(G.predecessors(selected_component))
+        st.plotly_chart(fig, width="stretch")
 
-    if predecessors:
-        st.write(predecessors)
-    else:
-        st.write("No direct dependencies.")
+    with st.expander("Component information", expanded=True):
+        selected_component = st.selectbox(
+            "Select a component",
+            list(G.nodes()),
+            key="selected_component",
+        )
 
-    st.write("**Direct Dependents:**")
+        component_data = components[
+            components["component"] == selected_component
+        ]
 
-    successors = list(G.successors(selected_component))
+        st.markdown(
+            f"**Category:** {component_data.iloc[0]['category']}"
+        )
+        details_col1, details_col2 = st.columns(2)
+        predecessors = list(G.predecessors(selected_component))
+        successors = list(G.successors(selected_component))
 
-    if successors:
-        st.write(successors)
-    else:
-        st.write("No direct dependents.")
-
-    st.write("**Total Downstream Dependents:**")
-
-    st.write(len(nx.descendants(G, selected_component)))
+        with details_col1:
+            st.markdown("**Direct dependencies**")
+            st.write(predecessors if predecessors else "None")
+        with details_col2:
+            st.markdown("**Direct dependents**")
+            st.write(successors if successors else "None")
+        st.metric(
+            "Downstream dependents",
+            len(nx.descendants(G, selected_component)),
+        )
 
 
 # ==================================================
@@ -374,11 +372,10 @@ if page == "Network Explorer":
 
 elif page == "Failure Simulator":
 
-    st.header("⚠️ Cascading Failure Simulator")
-
-    st.write(
+    render_page_title(
+        "Cascading Failure Simulator",
         "Select infrastructure components to simulate "
-        "their failure and observe cascading effects."
+        "their failure and observe cascading effects.",
     )
 
     selected_failures = st.multiselect(
@@ -387,7 +384,7 @@ elif page == "Failure Simulator":
         key="basic_failures"
     )
 
-    if st.button("Simulate Failure"):
+    if st.button("Simulate Failure", type="primary"):
 
         if not selected_failures:
 
@@ -395,10 +392,11 @@ elif page == "Failure Simulator":
 
         else:
 
-            failed = simulate_failure(
-                G,
-                selected_failures
-            )
+            with st.spinner("Tracing cascading failures..."):
+                failed = simulate_failure(
+                    G,
+                    selected_failures
+                )
 
             operational = set(G.nodes()) - failed
 
@@ -420,17 +418,23 @@ elif page == "Failure Simulator":
                 f"{disruption:.2f}%"
             )
 
-            st.divider()
+            st.success("Failure scenario analyzed.")
 
-            st.subheader("Failed Infrastructure")
+            with st.container(border=True):
+                st.subheader("Failed infrastructure")
+                st.dataframe(
+                    pd.DataFrame(
+                        {
+                            "Component": sorted(failed),
+                            "Status": ["Failed"] * len(failed),
+                        }
+                    ),
+                    width="stretch",
+                    hide_index=True,
+                )
 
-            for component in sorted(failed):
-                st.error(component)
-
-            st.subheader("Operational Infrastructure")
-
-            for component in sorted(operational):
-                st.success(component)
+            with st.expander("Operational infrastructure"):
+                st.write(sorted(operational))
 
     st.caption(
         "This module uses the original single-source propagation "
@@ -444,11 +448,10 @@ elif page == "Failure Simulator":
 
 elif page == "Redundancy Analysis":
 
-    st.header("🔋 Redundancy Analysis")
-
-    st.write(
+    render_page_title(
+        "Redundancy Analysis",
         "Compare infrastructure failures with and without "
-        "backup alternatives."
+        "backup alternatives.",
     )
 
     selected_failures = st.multiselect(
@@ -457,7 +460,7 @@ elif page == "Redundancy Analysis":
         key="redundancy_failures"
     )
 
-    if st.button("Analyse Redundancy"):
+    if st.button("Analyse Redundancy", type="primary"):
 
         if not selected_failures:
 
@@ -465,16 +468,18 @@ elif page == "Redundancy Analysis":
 
         else:
 
-            original_failed = simulate_failure(
-                G,
-                selected_failures
-            )
+            with st.spinner("Comparing redundancy scenarios..."):
+                original_failed = simulate_failure(
+                    G,
+                    selected_failures
+                )
 
-            backup_failed = simulate_failure_v2(
-                G,
-                dependencies,
-                selected_failures
-            )
+                backup_failed = simulate_failure_v2(
+                    G,
+                    dependencies,
+                    selected_failures
+                )
+            st.success("Redundancy comparison complete.")
 
             total = G.number_of_nodes()
 
@@ -528,7 +533,8 @@ elif page == "Redundancy Analysis":
 
             st.dataframe(
                 comparison,
-                use_container_width=True
+                width="stretch",
+                hide_index=True,
             )
 
             st.subheader("Components Protected by Backups")
@@ -536,9 +542,7 @@ elif page == "Redundancy Analysis":
             protected = original_failed - backup_failed
 
             if protected:
-
-                for component in sorted(protected):
-                    st.success(component)
+                st.write(", ".join(sorted(protected)))
 
             else:
 
@@ -553,11 +557,10 @@ elif page == "Redundancy Analysis":
 
 elif page == "Investment Optimisation":
 
-    st.header("💰 Investment Optimisation")
-
-    st.write(
+    render_page_title(
+        "Investment Optimisation",
         "Find the best combination of backup investments "
-        "within the available budget."
+        "within the available budget.",
     )
 
     budget = st.number_input(
@@ -646,11 +649,12 @@ elif page == "Investment Optimisation":
         ]
     ).reset_index(drop=True)
 
-    st.subheader("Investment Combinations")
+    st.subheader("Investment combinations")
 
     st.dataframe(
         results_df,
-        use_container_width=True
+        width="stretch",
+        hide_index=True,
     )
 
     if not results_df.empty:
@@ -659,7 +663,7 @@ elif page == "Investment Optimisation":
 
         st.divider()
 
-        st.subheader("🏆 Recommended Investment Strategy")
+        st.subheader("Recommended investment strategy")
 
         col1, col2, col3 = st.columns(3)
 
@@ -693,11 +697,10 @@ elif page == "Investment Optimisation":
 
 elif page == "Resilience Analysis":
 
-    st.header("🛡️ Infrastructure Resilience Analysis")
-
-    st.write(
+    render_page_title(
+        "Infrastructure Resilience Analysis",
         "Evaluate how investments affect the campus's "
-        "ability to withstand infrastructure failures."
+        "ability to withstand infrastructure failures.",
     )
 
     scenarios = {
@@ -762,16 +765,15 @@ elif page == "Resilience Analysis":
 
     resilience_df = pd.DataFrame(scenario_results)
 
-    st.subheader("Scenario-wise Resilience")
+    st.subheader("Scenario-wise resilience")
 
     st.dataframe(
         resilience_df,
-        use_container_width=True
+        width="stretch",
+        hide_index=True,
     )
 
-    st.divider()
-
-    st.subheader("📊 Disruption Comparison")
+    st.subheader("Disruption comparison")
 
     chart_data = resilience_df.melt(
         id_vars="Scenario",
@@ -791,12 +793,39 @@ elif page == "Resilience Analysis":
         y="Disruption (%)",
         color="Investment Status",
         barmode="group",
-        title="Disruption Before and After Investment"
+        title="Disruption before and after investment",
+        color_discrete_sequence=["#94A3B8", "#4263EB"],
+    )
+    fig.update_layout(
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#FFFFFF",
+        font=dict(color="#172033"),
+        legend_title_text="",
+        margin=dict(l=24, r=36, t=48, b=48),
+        height=420,
+    )
+    fig.update_traces(
+        texttemplate="%{y:.1f}%",
+        textposition="outside",
+        cliponaxis=False,
+    )
+    fig.update_yaxes(
+        range=[0, 115],
+        dtick=20,
+        ticksuffix="%",
+        title=None,
+        gridcolor="#E5EAF1",
+        zeroline=False,
+    )
+    fig.update_xaxes(
+        title=None,
+        automargin=True,
+        showgrid=False,
     )
 
     st.plotly_chart(
         fig,
-        use_container_width=True
+        width="stretch",
     )
 
     average_resilience = resilience_df[
